@@ -56,6 +56,7 @@ class Title(Base):
     release_date: Mapped[date | None]
     status: Mapped[str | None] = mapped_column(String(50))
     genres: Mapped[list[str]] = mapped_column(ARRAY(String(100)), default=list)
+    runtime: Mapped[int | None] = mapped_column(Integer)
     last_synced_at: Mapped[datetime | None]
 
     seasons: Mapped[list[Season]] = relationship(

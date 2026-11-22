@@ -10,6 +10,8 @@ from watchlist.tracking.models import NOTE_MAX_LENGTH, RATING_MAX, RATING_MIN, L
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p"
+MINUTES_PER_HOUR = 60
+ROUNDED_HOURS_FROM = 10
 STATUS_LABELS = {
     "Returning Series": "Виходить",
     "Ended": "Завершений",
@@ -60,11 +62,21 @@ def plural(count: int, one: str, few: str, many: str) -> str:
     return f"{count} {word}"
 
 
+def format_duration(minutes: int) -> str:
+    if minutes < MINUTES_PER_HOUR:
+        return f"{minutes} хв"
+    if minutes >= ROUNDED_HOURS_FROM * MINUTES_PER_HOUR:
+        return f"{round(minutes / MINUTES_PER_HOUR)} год"
+    hours, rest = divmod(minutes, MINUTES_PER_HOUR)
+    return f"{hours} год {rest} хв" if rest else f"{hours} год"
+
+
 templates = Jinja2Templates(directory=TEMPLATES_DIR, context_processors=[app_context])
 templates.env.filters["poster_url"] = poster_url
 templates.env.filters["format_date"] = format_date
 templates.env.filters["status_label"] = status_label
 templates.env.filters["plural"] = plural
+templates.env.filters["duration"] = format_duration
 templates.env.globals["list_statuses"] = list(ListStatus)
 templates.env.globals["rating_values"] = list(range(RATING_MIN, RATING_MAX + 1))
 templates.env.globals["note_max_length"] = NOTE_MAX_LENGTH

@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 from watchlist.catalog.models import Episode, Season, Title, TitleType
 from watchlist.integrations.tmdb import TMDBClient
 from watchlist.integrations.tmdb_schemas import (
+    MovieDetails,
     SearchResult,
     SeriesWithEpisodes,
     TitleDetails,
@@ -70,6 +71,7 @@ async def upsert_title(session: AsyncSession, title_type: TitleType, details: Ti
         "release_date": details.release_date,
         "status": details.status,
         "genres": [genre.name for genre in details.genres],
+        "runtime": details.runtime if isinstance(details, MovieDetails) else None,
         "last_synced_at": datetime.now(UTC),
     }
     insert_title = insert(Title).values(values)

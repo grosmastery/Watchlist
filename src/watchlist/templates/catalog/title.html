@@ -31,6 +31,8 @@
             {% if title.release_date %}<span>{{ title.release_date.year }}</span>{% endif %}
             {% if title.status %}<span>{{ title.status | status_label }}</span>{% endif %}
             {% if title.is_series %}<span>Сезонів: {{ title.seasons | length }}</span>{% endif %}
+            {% if duration %}<span title="Тривалість усіх серій, що вже вийшли">{% if duration.estimated %}≈ {% endif %}{{ duration.total | duration }} на весь серіал</span>{% endif %}
+            {% if title.runtime %}<span>{{ title.runtime | duration }}</span>{% endif %}
           </p>
           {% if season %}
             {% include "tracking/_season_news.html" %}

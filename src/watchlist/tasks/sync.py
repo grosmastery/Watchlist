@@ -119,3 +119,31 @@ async def sync_titles(
         else:
             updated += 1
     return SyncResult(len(candidates), updated, failed)
+
+
+async def backfill_movie_runtimes(
+    session: AsyncSession, client: TMDBClient, now: datetime | None = None
+) -> SyncResult:
+    now = now or datetime.now(UTC)
+    rows = await session.execute(
+        select(Title.tmdb_id, Title.name).where(
+            Title.type == TitleType.MOVIE,
+            Title.runtime.is_(None),
+            or_(Title.last_synced_at.is_(None), Title.last_synced_at < now - WEEKLY_INTERVAL),
+        )
+    )
+    movies = list(rows)
+    await session.commit()
+    updated = 0
+    failed = 0
+    for tmdb_id, name in movies:
+        try:
+            await import_title(session, client, TitleType.MOVIE, tmdb_id)
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            failed += 1
+            logger.exception("Could not load the runtime of %s (TMDB %d)", name, tmdb_id)
+        else:
+            updated += 1
+    return SyncResult(len(movies), updated, failed)

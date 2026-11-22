@@ -9,6 +9,7 @@ from watchlist.catalog.models import Season
 from watchlist.csrf import csrf_protect
 from watchlist.templating import render_error, templates
 from watchlist.tracking.calendar import WEEKDAYS, calendar_month
+from watchlist.tracking.duration import series_duration
 from watchlist.tracking.progress import (
     EpisodeNotAiredError,
     EpisodeNotFoundError,
@@ -94,6 +95,7 @@ async def progress_response(
         "entry": await get_entry(session, user_id, title_id),
         "progress": item.progress if item else None,
         "next_episode": item.next_episode if item else None,
+        "duration": await series_duration(session, user_id, title_id, today),
     }
     return templates.TemplateResponse(request, "tracking/_season_update.html", context)
 

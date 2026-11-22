@@ -14,6 +14,9 @@
         {% if next_episode.name %}· {{ next_episode.name }}{% endif %}
         {% if next_episode.air_date and next_episode.air_date > today %}· вийде {{ next_episode.air_date | format_date }}{% endif %}
       </p>
+      {% if duration and duration.remaining and progress.watched %}
+        <p class="mt-1 text-sm text-muted">Лишилось дивитись: <span class="font-bold text-fg">{% if duration.estimated %}≈ {% endif %}{{ duration.remaining | duration }}</span></p>
+      {% endif %}
     {% elif progress.is_complete %}
       <p class="mt-2 text-sm font-semibold text-accent-soft">Усі серії переглянуто.</p>
     {% endif %}

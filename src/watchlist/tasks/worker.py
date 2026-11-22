@@ -5,7 +5,7 @@ from watchlist.config import configure_logging, get_settings
 from watchlist.db import get_engine, get_sessionmaker
 from watchlist.integrations.dependencies import build_tmdb_client
 from watchlist.integrations.tmdb import TMDBClient
-from watchlist.tasks.sync import sync_titles
+from watchlist.tasks.sync import backfill_movie_runtimes, sync_titles
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +22,15 @@ async def run_once(client: TMDBClient) -> None:
         result.updated,
         result.failed,
     )
+    async with get_sessionmaker()() as session:
+        movies = await backfill_movie_runtimes(session, client)
+    if movies.candidates:
+        logger.info(
+            "Movie runtimes: %d candidates, %d updated, %d failed",
+            movies.candidates,
+            movies.updated,
+            movies.failed,
+        )
 
 
 async def main() -> None:

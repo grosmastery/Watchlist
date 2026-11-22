@@ -22,6 +22,7 @@ from watchlist.integrations.dependencies import TMDB
 from watchlist.integrations.tmdb import TMDBError, TMDBNotConfiguredError
 from watchlist.integrations.tmdb_schemas import SearchResult
 from watchlist.templating import render_error, templates
+from watchlist.tracking.duration import series_duration
 from watchlist.tracking.progress import up_next_for_title, utc_today, watched_ids_for_title
 from watchlist.tracking.seasons import season_news
 from watchlist.tracking.service import get_entry
@@ -226,11 +227,14 @@ async def title_page(
         "progress": None,
         "next_episode": None,
         "season": None,
+        "duration": None,
     }
     if title.is_series:
-        news = await season_news(session, [title.id], utc_today())
+        today = utc_today()
+        news = await season_news(session, [title.id], today)
         context["season"] = news.get(title.id)
         context["watched_ids"] = await watched_ids_for_title(session, user.id, title.id)
+        context["duration"] = await series_duration(session, user.id, title.id, today)
         item = await up_next_for_title(session, user.id, title.id)
         if item is not None:
             context["progress"] = item.progress
