@@ -1,0 +1,31 @@
+<section id="collection-share" class="panel h-fit p-5" aria-labelledby="share-heading">
+  <h2 id="share-heading" class="font-bold">Доступ</h2>
+  <form class="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-canvas p-1"
+        hx-post="/collections/{{ collection.id }}/visibility" hx-trigger="change"
+        hx-target="#collection-share" hx-swap="outerHTML">
+    {% for value, label in [("private", "Тільки я"), ("link", "За посиланням")] %}
+      <label class="cursor-pointer rounded-md px-3 py-2 text-center text-sm font-semibold text-muted transition outline-offset-2 outline-accent-soft select-none hover:text-fg has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2">
+        <input type="radio" name="visibility" value="{{ value }}" class="sr-only" {% if collection.visibility.value == value %}checked{% endif %}>
+        {{ label }}
+      </label>
+    {% endfor %}
+  </form>
+  {% if collection.is_shared %}
+    <p class="mt-3 text-sm text-muted">Переглянути добірку може кожен, хто має посилання, навіть без акаунта.</p>
+    <div class="mt-3 flex gap-2">
+      <label for="share-url" class="sr-only">Посилання на добірку</label>
+      <input id="share-url" type="text" readonly value="{{ share_url }}"
+             hx-on:focus="this.select()" class="field min-w-0 flex-1 py-1.5 text-xs">
+      <button type="button" class="btn btn-primary shrink-0 px-3 py-1.5"
+              hx-on:click="navigator.clipboard.writeText(document.getElementById('share-url').value).then(() => { this.textContent = 'Скопійовано'; setTimeout(() => this.textContent = 'Копіювати', 1600) })">Копіювати</button>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <a href="{{ collection.share_path }}" target="_blank" rel="noopener" class="link">Відкрити як гість</a>
+      <button type="button" class="rounded text-muted underline hover:text-fg"
+              hx-post="/collections/{{ collection.id }}/link" hx-target="#collection-share" hx-swap="outerHTML"
+              hx-confirm="Створити нове посилання? Старе перестане працювати.">Нове посилання</button>
+    </div>
+  {% else %}
+    <p class="mt-3 text-sm text-muted">Добірку бачите тільки ви. Увімкніть доступ за посиланням, щоб поділитися нею.</p>
+  {% endif %}
+</section>

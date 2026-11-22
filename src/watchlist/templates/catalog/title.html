@@ -47,6 +47,7 @@
               {% include "tracking/_entry_controls.html" %}
             {% endwith %}
             <div hx-get="/titles/{{ title.id }}/trailer" hx-trigger="load" hx-swap="outerHTML"></div>
+            <div hx-get="/titles/{{ title.id }}/collections" hx-trigger="load" hx-swap="outerHTML"></div>
           </div>
           {% with title_id=title.id %}
             {% include "tracking/_rating.html" %}

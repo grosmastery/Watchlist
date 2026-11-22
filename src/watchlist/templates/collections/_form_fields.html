@@ -1,0 +1,16 @@
+<div>
+  <label for="collection-name" class="mb-1.5 block text-sm font-semibold text-muted">Назва</label>
+  <input id="collection-name" name="name" type="text" required maxlength="{{ collection_name_max }}"
+         value="{{ form.name }}" placeholder="Наприклад, «На Хелловін»"
+         {% if errors.name %}aria-invalid="true" aria-describedby="collection-name-error"{% endif %}
+         class="field py-2.5 {{ 'field-invalid' if errors.name }}">
+  {% if errors.name %}<p id="collection-name-error" class="mt-1.5 text-sm text-red-300">{{ errors.name }}</p>{% endif %}
+</div>
+<div>
+  <label for="collection-description" class="mb-1.5 block text-sm font-semibold text-muted">Опис <span class="font-normal text-faint">(необов'язково)</span></label>
+  <textarea id="collection-description" name="description" rows="3" maxlength="{{ collection_description_max }}"
+            placeholder="Про що ця добірка"
+            {% if errors.description %}aria-invalid="true" aria-describedby="collection-description-error"{% endif %}
+            class="field resize-y leading-relaxed {{ 'field-invalid' if errors.description }}">{{ form.description }}</textarea>
+  {% if errors.description %}<p id="collection-description-error" class="mt-1.5 text-sm text-red-300">{{ errors.description }}</p>{% endif %}
+</div>

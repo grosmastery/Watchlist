@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ collection.name }}{% endblock %}
+
+{% block content %}
+  <a href="/collections" class="nav-link inline-flex items-center gap-1.5">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m12.5 4.5-5.5 5.5 5.5 5.5"/></svg>
+    Усі добірки
+  </a>
+
+  <div class="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div class="group/edit min-w-0" {% if errors %}data-editing{% endif %}>
+      <div class="group-data-editing/edit:hidden">
+        <h1 class="heading-page break-words">{{ collection.name }}</h1>
+        {% if collection.description %}
+          <p class="mt-3 max-w-prose leading-relaxed whitespace-pre-line text-fg/85">{{ collection.description }}</p>
+        {% endif %}
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-secondary py-1.5"
+                  hx-on:click="const box = this.closest('.group\\/edit'); box.toggleAttribute('data-editing', true); box.querySelector('input[name=name]').focus()">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true"><path d="M13.6 2.6a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8l-9.200 9.200-4.200 1.200 1.200-4.200 9.200-9.200Z"/></svg>
+            Змінити
+          </button>
+          <form method="post" action="/collections/{{ collection.id }}/delete"
+                data-confirm="Видалити добірку «{{ collection.name }}»? Тайтли з вашого списку не зникнуть."
+                hx-on:submit="if (!confirm(this.dataset.confirm)) event.preventDefault()">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost py-1.5 hover:text-red-300">Видалити</button>
+          </form>
+        </div>
+      </div>
+      <form method="post" action="/collections/{{ collection.id }}/edit" class="hidden max-w-xl space-y-4 group-data-editing/edit:block">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% include "collections/_form_fields.html" %}
+        <div class="flex gap-2">
+          <button type="submit" class="btn btn-primary">Зберегти</button>
+          <a href="/collections/{{ collection.id }}" class="btn btn-ghost">Скасувати</a>
+        </div>
+      </form>
+    </div>
+
+    {% include "collections/_share.html" %}
+  </div>
+
+  <section class="mt-12">
+    {% include "collections/_items.html" %}
+  </section>
+{% endblock %}

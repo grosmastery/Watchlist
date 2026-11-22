@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "collections/_cover.html" import cover %}
+
+{% block title %}{{ collection.name }}{% endblock %}
+
+{% block scripts %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+  {% set items = collection.items %}
+  <div class="flex flex-col gap-6 sm:flex-row sm:items-end">
+    <div class="w-full max-w-72 shrink-0">
+      {{ cover(items[:4] | map(attribute="title.poster_path") | list) }}
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs font-bold tracking-widest text-accent-soft uppercase">Добірка</p>
+      <h1 class="heading-page mt-1 break-words">{{ collection.name }}</h1>
+      <p class="mt-2 text-sm text-muted">
+        Від <span class="font-bold text-fg">{{ collection.owner.username }}</span> · {{ items | length | plural("тайтл", "тайтли", "тайтлів") }}
+      </p>
+      {% if is_owner %}
+        <a href="/collections/{{ collection.id }}" class="btn btn-secondary mt-4 py-1.5">Редагувати</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if collection.description %}
+    <p class="mt-6 max-w-prose leading-relaxed whitespace-pre-line text-fg/85">{{ collection.description }}</p>
+  {% endif %}
+
+  {% if items %}
+    <ol class="mt-10 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      {% for item in items %}
+        {% set title = item.title %}
+        <li>
+          <a href="/tmdb/{{ title.type.tmdb_type }}/{{ title.tmdb_id }}" class="group block rounded-lg">
+            <div class="poster shadow-lg ring-1 shadow-black/50 ring-white/10 transition duration-300 group-hover:ring-2 group-hover:ring-accent-soft">
+              {% set poster = title.poster_path | poster_url("w342") %}
+              {% if poster %}
+                <img src="{{ poster }}" alt="" loading="lazy" class="h-full w-full object-cover">
+              {% else %}
+                <div class="flex h-full items-center justify-center p-3 text-center text-xs text-faint">Без постера</div>
+              {% endif %}
+              <span class="absolute bottom-2 left-2 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-extrabold text-fg backdrop-blur">{{ loop.index }}</span>
+            </div>
+            <p class="mt-3 line-clamp-2 text-sm leading-snug font-bold transition group-hover:text-accent-soft">{{ title.name }}</p>
+            <p class="mt-0.5 text-xs text-faint">{{ "Серіал" if title.is_series else "Фільм" }}{% if title.release_date %} · {{ title.release_date.year }}{% endif %}</p>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="empty-state mt-10">Ця добірка поки порожня.</p>
+  {% endif %}
+
+  {% if not current_user %}
+    <div class="panel mt-14 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-muted">Ведіть власний список серіалів і фільмів та збирайте добірки у Watchlist.</p>
+      <a href="/register" class="btn btn-primary shrink-0">Створити акаунт</a>
+    </div>
+  {% endif %}
+{% endblock %}

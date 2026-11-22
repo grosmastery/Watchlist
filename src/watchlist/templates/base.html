@@ -22,6 +22,7 @@
         {% if current_user %}
           <a href="/up-next" class="nav-link {{ 'nav-link-active' if request.url.path == '/up-next' }}">Наступні серії</a>
           <a href="/list" class="nav-link {{ 'nav-link-active' if request.url.path == '/list' }}">Мій список</a>
+          <a href="/collections" class="nav-link {{ 'nav-link-active' if request.url.path.startswith('/collections') }}">Добірки</a>
           <a href="/swipe" class="nav-link {{ 'nav-link-active' if request.url.path.startswith('/swipe') }}">Свайпи</a>
           <a href="/stats" class="nav-link {{ 'nav-link-active' if request.url.path == '/stats' }}">Статистика</a>
         {% endif %}

@@ -1,0 +1,19 @@
+{% macro cover(posters) %}
+  {% set posters = (posters | select | list)[:4] %}
+  {% set layers = ["z-40", "z-30 scale-95", "z-20 scale-90", "z-10 scale-[0.85]"] %}
+  <div class="relative isolate aspect-[16/10] overflow-hidden rounded-xl bg-gradient-to-br from-raised to-surface ring-1 ring-white/10">
+    {% if posters %}
+      <img src="{{ posters[0] | poster_url('w185') }}" alt="" loading="lazy" class="absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-40 blur-2xl">
+      <div class="flex h-full items-center justify-center px-4 py-[8%]">
+        {% for path in posters %}
+          <img src="{{ path | poster_url('w185') }}" alt="" loading="lazy"
+               class="aspect-[2/3] h-full rounded-md object-cover shadow-xl ring-1 shadow-black/70 ring-white/15 {{ layers[loop.index0] }} {{ '' if loop.first else '-ml-[12%]' }}">
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="flex h-full items-center justify-center text-faint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-12 w-12" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 2.5h10M3 10h18"/></svg>
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}

@@ -1,0 +1,50 @@
+{% set items = collection.items %}
+<div id="collection-items">
+  <h2 class="heading-section mb-5">{{ items | length | plural("тайтл", "тайтли", "тайтлів") }}</h2>
+  {% if items %}
+    {% set icon_button = "flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-fg backdrop-blur transition hover:bg-accent hover:text-on-accent disabled:pointer-events-none disabled:opacity-30" %}
+    <ol class="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      {% for item in items %}
+        {% set title = item.title %}
+        <li class="group/item relative">
+          <a href="/titles/{{ title.id }}" class="group block rounded-lg">
+            <div class="poster shadow-lg ring-1 shadow-black/50 ring-white/10 transition duration-300 group-hover:ring-2 group-hover:ring-accent-soft">
+              {% set poster = title.poster_path | poster_url("w342") %}
+              {% if poster %}
+                <img src="{{ poster }}" alt="" loading="lazy" class="h-full w-full object-cover">
+              {% else %}
+                <div class="flex h-full items-center justify-center p-3 text-center text-xs text-faint">Без постера</div>
+              {% endif %}
+              <span class="absolute bottom-2 left-2 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-extrabold text-fg backdrop-blur">{{ loop.index }}</span>
+            </div>
+            <p class="mt-3 line-clamp-2 text-sm leading-snug font-bold transition group-hover:text-accent-soft">{{ title.name }}</p>
+            <p class="mt-0.5 text-xs text-faint">{{ "Серіал" if title.is_series else "Фільм" }}{% if title.release_date %} · {{ title.release_date.year }}{% endif %}</p>
+          </a>
+          <div class="absolute inset-x-2 top-2 flex items-center gap-1.5 md:opacity-0 md:group-hover/item:opacity-100 md:focus-within:opacity-100">
+            <button type="button" aria-label="Перемістити «{{ title.name }}» раніше" {% if loop.first %}disabled{% endif %}
+                    hx-post="/collections/{{ collection.id }}/items/{{ title.id }}/move" hx-vals='{"direction": "up"}'
+                    hx-target="#collection-items" hx-swap="outerHTML" class="{{ icon_button }}">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m12.5 4.5-5.5 5.5 5.5 5.5"/></svg>
+            </button>
+            <button type="button" aria-label="Перемістити «{{ title.name }}» пізніше" {% if loop.last %}disabled{% endif %}
+                    hx-post="/collections/{{ collection.id }}/items/{{ title.id }}/move" hx-vals='{"direction": "down"}'
+                    hx-target="#collection-items" hx-swap="outerHTML" class="{{ icon_button }}">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg>
+            </button>
+            <button type="button" aria-label="Прибрати «{{ title.name }}» з добірки"
+                    hx-delete="/collections/{{ collection.id }}/items/{{ title.id }}" hx-confirm="Прибрати з добірки?"
+                    hx-target="#collection-items" hx-swap="outerHTML" class="{{ icon_button }} ml-auto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="h-4 w-4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <div class="empty-state">
+      <p>Добірка поки порожня.</p>
+      <p class="mt-2 text-sm">Відкрийте сторінку фільму чи серіалу і натисніть «До добірки».</p>
+      <a href="/search" class="btn btn-primary mt-5">Знайти тайтл</a>
+    </div>
+  {% endif %}
+</div>

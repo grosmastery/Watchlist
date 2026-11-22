@@ -1,0 +1,39 @@
+{% set included = options | selectattr("contains") | list | length %}
+<details id="collection-picker" class="relative" {% if is_open %}open{% endif %}
+         hx-on:keydown="if (event.key === 'Escape') { this.open = false; this.querySelector('summary').focus() }">
+  <summary class="btn btn-secondary py-1.5 select-none [&::-webkit-details-marker]:hidden">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 2.5h10M12 9.5v6M9 12.5h6"/></svg>
+    До добірки
+    {% if included %}<span class="rounded-full bg-accent px-1.5 text-xs text-on-accent">{{ included }}</span>{% endif %}
+  </summary>
+  <div class="absolute top-full left-0 z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-raised p-2 shadow-2xl shadow-black/70">
+    {% if options %}
+      <ul class="max-h-64 overflow-y-auto">
+        {% for option in options %}
+          {% set collection = option.collection %}
+          <li>
+            <label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition hover:bg-white/10">
+              <input type="checkbox" class="h-4 w-4 shrink-0 accent-accent" {% if option.contains %}checked{% endif %}
+                     {% if option.contains %}hx-delete{% else %}hx-put{% endif %}="/titles/{{ title_id }}/collections/{{ collection.id }}"
+                     hx-trigger="change" hx-target="#collection-picker" hx-swap="outerHTML">
+              <span class="min-w-0 flex-1 truncate">{{ collection.name }}</span>
+              {% if collection.is_shared %}
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0 text-faint" aria-label="Доступна за посиланням"><path d="M8.5 11.5a3.500 3.500 0 0 0 5 0l2.500-2.500a3.500 3.500 0 0 0-5-5L10 5M11.5 8.5a3.500 3.500 0 0 0-5 0L4 11a3.500 3.500 0 0 0 5 5l1-1"/></svg>
+              {% endif %}
+            </label>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="my-2 border-t border-line"></div>
+    {% endif %}
+    <form class="flex gap-2 p-1" hx-post="/titles/{{ title_id }}/collections" hx-target="#collection-picker" hx-swap="outerHTML">
+      <label for="picker-new-name" class="sr-only">Назва нової добірки</label>
+      <input id="picker-new-name" name="name" type="text" required maxlength="{{ collection_name_max }}"
+             placeholder="Нова добірка" class="field min-w-0 flex-1 py-1.5"
+             {% if error %}aria-invalid="true" aria-describedby="picker-error"{% endif %}>
+      <button type="submit" class="btn btn-primary shrink-0 px-3 py-1.5">Створити</button>
+    </form>
+    {% if error %}<p id="picker-error" class="px-2 pb-1 text-xs text-red-300">{{ error }}</p>{% endif %}
+    <a href="/collections" class="mt-1 block rounded px-2 py-1 text-xs text-muted hover:text-fg">Усі добірки →</a>
+  </div>
+</details>

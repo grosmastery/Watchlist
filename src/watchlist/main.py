@@ -15,6 +15,7 @@ from watchlist import health
 from watchlist.auth.dependencies import LoginRequiredError
 from watchlist.auth.routes import router as auth_router
 from watchlist.catalog.routes import router as catalog_router
+from watchlist.collections.routes import router as collections_router
 from watchlist.config import configure_logging, get_settings
 from watchlist.csrf import CSRFError, csrf_middleware
 from watchlist.db import get_engine
@@ -126,6 +127,7 @@ def create_app() -> FastAPI:
     app.include_router(tracking_router)
     app.include_router(progress_router)
     app.include_router(swipe_router)
+    app.include_router(collections_router)
     app.include_router(stats_router)
     return app
 

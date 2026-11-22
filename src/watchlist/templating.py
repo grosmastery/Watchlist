@@ -47,10 +47,24 @@ def status_label(value: str | None) -> str:
     return STATUS_LABELS.get(value, value)
 
 
+def plural(count: int, one: str, few: str, many: str) -> str:
+    tail = count % 100
+    if 11 <= tail <= 14:
+        word = many
+    elif count % 10 == 1:
+        word = one
+    elif 2 <= count % 10 <= 4:
+        word = few
+    else:
+        word = many
+    return f"{count} {word}"
+
+
 templates = Jinja2Templates(directory=TEMPLATES_DIR, context_processors=[app_context])
 templates.env.filters["poster_url"] = poster_url
 templates.env.filters["format_date"] = format_date
 templates.env.filters["status_label"] = status_label
+templates.env.filters["plural"] = plural
 templates.env.globals["list_statuses"] = list(ListStatus)
 templates.env.globals["rating_values"] = list(range(RATING_MIN, RATING_MAX + 1))
 templates.env.globals["note_max_length"] = NOTE_MAX_LENGTH
