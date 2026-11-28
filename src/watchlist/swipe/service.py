@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from watchlist.catalog.models import Title
+from watchlist.hidden.service import hidden_keys
 from watchlist.home.recommendations import TitleKey
 from watchlist.integrations.tmdb_schemas import MediaType
 from watchlist.swipe.models import Swipe
@@ -34,7 +35,7 @@ async def excluded_keys(session: AsyncSession, user_id: int) -> set[TitleKey]:
     for media_type, tmdb_id in swiped:
         kind: MediaType = "tv" if media_type == "tv" else "movie"
         keys.add((kind, tmdb_id))
-    return keys
+    return keys | await hidden_keys(session, user_id)
 
 
 async def record_swipe(session: AsyncSession, user_id: int, decision: SwipeDecision) -> None:

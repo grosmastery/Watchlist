@@ -3,7 +3,13 @@
 {% block title %}Мій список{% endblock %}
 
 {% block content %}
-  <h1 class="heading-page mb-5">Мій список</h1>
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="heading-page">Мій список</h1>
+    <a href="/hidden" class="btn btn-ghost py-1.5">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m5 15 10-10"/></svg>
+      Приховані
+    </a>
+  </div>
   {% include "tracking/_list_tabs.html" %}
   {% if counts.values() | sum %}
     {% include "tracking/_list_filters.html" %}
@@ -20,7 +26,12 @@
               {% if poster %}<img src="{{ poster }}" alt="" loading="lazy" class="h-full w-full object-cover">{% endif %}
             </div>
             <div class="min-w-0">
-              <p class="truncate font-bold transition group-hover:text-accent-soft">{{ title.name }}</p>
+              <p class="flex min-w-0 items-center gap-2">
+                <span class="truncate font-bold transition group-hover:text-accent-soft">{{ title.name }}</span>
+                {% if rewatches.get(title.id) %}
+                  <span class="shrink-0 rounded-md bg-raised px-1.5 py-0.5 text-xs font-bold text-accent-soft" title="Переглянуто {{ (rewatches[title.id] + 1) | plural('раз', 'рази', 'разів') }}">×{{ rewatches[title.id] + 1 }}</span>
+                {% endif %}
+              </p>
               <p class="mt-0.5 text-sm text-faint">
                 {{ "Серіал" if title.is_series else "Фільм" }}{% if title.release_date %} · {{ title.release_date.year }}{% endif %}
               </p>

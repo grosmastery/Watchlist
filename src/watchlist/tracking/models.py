@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import enum
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     Enum,
     ForeignKey,
     Identity,
@@ -86,3 +87,14 @@ class WatchedEpisode(Base):
         BigInteger, ForeignKey("episodes.id", ondelete="CASCADE"), primary_key=True, index=True
     )
     watched_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Rewatch(Base):
+    __tablename__ = "rewatches"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    user_title_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("user_titles.id", ondelete="CASCADE"), index=True
+    )
+    watched_on: Mapped[date] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

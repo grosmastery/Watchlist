@@ -50,11 +50,13 @@
             {% endwith %}
             <div hx-get="/titles/{{ title.id }}/trailer" hx-trigger="load" hx-swap="outerHTML"></div>
             <div hx-get="/titles/{{ title.id }}/collections" hx-trigger="load" hx-swap="outerHTML"></div>
+            <div hx-get="/titles/{{ title.id }}/hide" hx-trigger="load" hx-swap="outerHTML"></div>
           </div>
           {% with title_id=title.id %}
             {% include "tracking/_rating.html" %}
             {% include "tracking/_note.html" %}
           {% endwith %}
+          <div hx-get="/titles/{{ title.id }}/rewatches" hx-trigger="load" hx-swap="outerHTML"></div>
           {% if title.is_series %}
             {% include "tracking/_progress.html" %}
           {% endif %}

@@ -1,0 +1,15 @@
+<div id="hide-{{ title.id }}" hx-get="/titles/{{ title.id }}/hide" hx-trigger="list-changed from:body" hx-swap="outerHTML" class="contents">
+  {% if hidden %}
+    <span class="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm text-muted">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m5 15 10-10"/></svg>
+      Приховано
+      <button type="button" class="link" hx-delete="/titles/{{ title.id }}/hide" hx-target="#hide-{{ title.id }}" hx-swap="outerHTML">Повернути</button>
+    </span>
+  {% elif not listed %}
+    <button type="button" class="btn btn-ghost py-1.5" title="Більше не показувати в рекомендаціях, стрічках і свайпах"
+            hx-post="/titles/{{ title.id }}/hide" hx-target="#hide-{{ title.id }}" hx-swap="outerHTML">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m5 15 10-10"/></svg>
+      Не цікавить
+    </button>
+  {% endif %}
+</div>

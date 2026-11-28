@@ -17,6 +17,7 @@ from watchlist.catalog.similar import find_similar
 from watchlist.catalog.trailers import find_trailer
 from watchlist.catalog.watch import find_watch_info
 from watchlist.csrf import csrf_protect
+from watchlist.hidden.service import hidden_keys, without_hidden
 from watchlist.home.routes import Cache
 from watchlist.integrations.dependencies import TMDB
 from watchlist.integrations.tmdb import TMDBError, TMDBNotConfiguredError
@@ -148,6 +149,7 @@ async def similar_titles(
     except TMDBError as failure:
         logger.warning("Could not load similar titles for title %s: %s", title_id, failure)
         return HTMLResponse("")
+    cards = without_hidden(cards, await hidden_keys(session, user.id))
     if not cards:
         return HTMLResponse("")
     context = {"cards": cards, "error": False}

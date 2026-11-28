@@ -1,7 +1,8 @@
+from datetime import date
 from typing import Annotated, Literal
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, Query, Request, status
+from fastapi import APIRouter, Depends, Form, Path, Query, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from watchlist.auth.dependencies import DbSession, RequiredUser
@@ -10,6 +11,13 @@ from watchlist.csrf import csrf_protect
 from watchlist.templating import render_error, templates
 from watchlist.tracking.models import NOTE_MAX_LENGTH, ListStatus, UserTitle
 from watchlist.tracking.progress import utc_today
+from watchlist.tracking.rewatches import (
+    FutureRewatchError,
+    add_rewatch,
+    list_rewatches,
+    remove_rewatch,
+    rewatch_counts,
+)
 from watchlist.tracking.seasons import season_news
 from watchlist.tracking.service import (
     UNSET,
@@ -22,6 +30,7 @@ from watchlist.tracking.service import (
     Unset,
     add_to_list,
     count_by_status,
+    get_entry,
     list_entries,
     list_genres,
     rate_title,
@@ -135,6 +144,7 @@ async def my_list(
     ]
     context = {
         "entries": entries,
+        "rewatches": await rewatch_counts(session, user.id, [entry.title_id for entry in entries]),
         "news": await season_news(session, followed, utc_today()),
         "counts": await count_by_status(session, user.id),
         "genres": await list_genres(session, user.id),
@@ -273,3 +283,65 @@ async def remove_title(
     if view == "list":
         return Response(headers={"HX-Trigger": LIST_CHANGED_EVENT})
     return controls_response(request, title_id, None, view)
+
+
+async def rewatch_response(
+    request: Request, session: DbSession, user_id: int, title_id: int
+) -> HTMLResponse:
+    entry = await get_entry(session, user_id, title_id)
+    rewatches = await list_rewatches(session, entry.id) if entry else []
+    context = {"title_id": title_id, "entry": entry, "rewatches": rewatches}
+    return templates.TemplateResponse(request, "tracking/_rewatch.html", context)
+
+
+@router.get("/titles/{title_id}/rewatches", response_class=HTMLResponse)
+async def rewatches_block(
+    request: Request,
+    user: RequiredUser,
+    session: DbSession,
+    title_id: Annotated[int, Path(gt=0)],
+) -> HTMLResponse:
+    return await rewatch_response(request, session, user.id, title_id)
+
+
+@router.post(
+    "/list/{title_id}/rewatches", dependencies=[Depends(csrf_protect)], response_model=None
+)
+async def log_rewatch(
+    request: Request,
+    user: RequiredUser,
+    session: DbSession,
+    title_id: Annotated[int, Path(gt=0)],
+    watched_on: Annotated[str, Form(max_length=10)] = "",
+) -> Response:
+    today = utc_today()
+    try:
+        day = date.fromisoformat(watched_on) if watched_on.strip() else today
+    except ValueError:
+        return bad_request(request, "Некоректна дата перегляду.")
+    try:
+        await add_rewatch(session, user.id, title_id, day, today)
+    except FutureRewatchError:
+        return bad_request(request, "Дата перегляду не може бути в майбутньому.")
+    except EntryNotFoundError:
+        return not_found(request)
+    await session.commit()
+    return await rewatch_response(request, session, user.id, title_id)
+
+
+@router.delete(
+    "/list/{title_id}/rewatches/{rewatch_id}",
+    dependencies=[Depends(csrf_protect)],
+    response_model=None,
+)
+async def delete_rewatch(
+    request: Request,
+    user: RequiredUser,
+    session: DbSession,
+    title_id: Annotated[int, Path(gt=0)],
+    rewatch_id: Annotated[int, Path(gt=0)],
+) -> Response:
+    if not await remove_rewatch(session, user.id, title_id, rewatch_id):
+        return not_found(request)
+    await session.commit()
+    return await rewatch_response(request, session, user.id, title_id)

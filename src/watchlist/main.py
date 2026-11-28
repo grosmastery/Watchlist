@@ -19,6 +19,7 @@ from watchlist.collections.routes import router as collections_router
 from watchlist.config import configure_logging, get_settings
 from watchlist.csrf import CSRFError, csrf_middleware
 from watchlist.db import get_engine
+from watchlist.hidden.routes import router as hidden_router
 from watchlist.home.cache import TTLCache
 from watchlist.home.routes import router as home_router
 from watchlist.integrations.dependencies import build_tmdb_client
@@ -129,6 +130,7 @@ def create_app() -> FastAPI:
     app.include_router(swipe_router)
     app.include_router(collections_router)
     app.include_router(stats_router)
+    app.include_router(hidden_router)
     return app
 
 

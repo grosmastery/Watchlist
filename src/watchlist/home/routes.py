@@ -5,6 +5,8 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse
 
 from watchlist.auth.dependencies import CurrentUser, DbSession, RequiredUser
+from watchlist.auth.models import User
+from watchlist.hidden.service import hidden_keys, without_hidden
 from watchlist.home.cache import TTLCache
 from watchlist.home.feeds import (
     NEW_FEEDS,
@@ -55,6 +57,8 @@ async def home_page(request: Request, user: CurrentUser) -> HTMLResponse:
 
 async def feed_section(
     request: Request,
+    user: User | None,
+    session: DbSession,
     cache: TTLCache,
     client: TMDBClient,
     section: Section,
@@ -70,6 +74,8 @@ async def feed_section(
     except TMDBError as failure:
         logger.warning("Could not load the %s feed: %s", section, failure)
         error = True
+    if user is not None and cards:
+        cards = without_hidden(cards, await hidden_keys(session, user.id))
     context = {
         "section": section,
         "heading": heading,
@@ -96,17 +102,29 @@ async def hero_section(request: Request, cache: Cache, client: TMDB) -> HTMLResp
 
 @router.get("/home/new", response_class=HTMLResponse)
 async def new_section(
-    request: Request, cache: Cache, client: TMDB, tab: Tab = "series"
+    request: Request,
+    user: CurrentUser,
+    session: DbSession,
+    cache: Cache,
+    client: TMDB,
+    tab: Tab = "series",
 ) -> HTMLResponse:
-    return await feed_section(request, cache, client, "new", "Новинки", tab, NEW_FEEDS[tab])
+    return await feed_section(
+        request, user, session, cache, client, "new", "Новинки", tab, NEW_FEEDS[tab]
+    )
 
 
 @router.get("/home/popular", response_class=HTMLResponse)
 async def popular_section(
-    request: Request, cache: Cache, client: TMDB, tab: Tab = "series"
+    request: Request,
+    user: CurrentUser,
+    session: DbSession,
+    cache: Cache,
+    client: TMDB,
+    tab: Tab = "series",
 ) -> HTMLResponse:
     return await feed_section(
-        request, cache, client, "popular", "Популярні", tab, POPULAR_FEEDS[tab]
+        request, user, session, cache, client, "popular", "Популярні", tab, POPULAR_FEEDS[tab]
     )
 
 
@@ -138,6 +156,6 @@ async def recommendations_section(
             logger.warning("Could not load recommendations: %s", failure)
             error = True
         skipped = await skipped_keys(session, user.id)
-        cards = [card for card in cards if card.key not in skipped]
+        cards = without_hidden(cards, skipped | await hidden_keys(session, user.id))
     context = {"cards": cards, "has_seeds": has_seeds, "error": error}
     return templates.TemplateResponse(request, "home/_recommendations.html", context)

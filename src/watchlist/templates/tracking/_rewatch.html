@@ -1,0 +1,35 @@
+<section id="rewatch-{{ title_id }}" hx-get="/titles/{{ title_id }}/rewatches" hx-trigger="list-changed from:body" hx-swap="outerHTML"
+         {% if entry and (entry.status.value == "completed" or rewatches) %}class="mt-5" aria-labelledby="rewatch-heading-{{ title_id }}"{% endif %}>
+  {% if entry and (entry.status.value == "completed" or rewatches) %}
+    {% set views = rewatches | length + 1 %}
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <h2 id="rewatch-heading-{{ title_id }}" class="text-sm font-semibold text-muted">Перегляди</h2>
+      <span class="font-display text-xl font-medium {{ 'text-accent-soft' if rewatches else 'text-fg' }}">{{ views | plural("раз", "рази", "разів") }}</span>
+      <form class="flex flex-wrap items-center gap-2"
+            hx-post="/list/{{ title_id }}/rewatches" hx-target="#rewatch-{{ title_id }}" hx-swap="outerHTML">
+        <label for="rewatch-date-{{ title_id }}" class="sr-only">Дата повторного перегляду</label>
+        <input id="rewatch-date-{{ title_id }}" type="date" name="watched_on" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}"
+               class="field w-auto py-1 text-sm">
+        <button type="submit" class="btn btn-secondary py-1.5">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M3.5 10a6.500 6.500 0 1 0 2-4.700"/><path d="M3.500 3.500v3h3"/></svg>
+          Переглянув ще раз
+        </button>
+      </form>
+    </div>
+    {% if rewatches %}
+      <ul class="mt-2 flex flex-wrap gap-2" aria-label="Повторні перегляди">
+        {% for rewatch in rewatches %}
+          <li class="inline-flex items-center gap-1 rounded-full bg-raised py-1 pr-1 pl-3 text-xs font-semibold text-fg/90">
+            {{ rewatch.watched_on | format_date }}
+            <button type="button" aria-label="Видалити перегляд {{ rewatch.watched_on | format_date }}"
+                    hx-delete="/list/{{ title_id }}/rewatches/{{ rewatch.id }}" hx-confirm="Видалити цей перегляд?"
+                    hx-target="#rewatch-{{ title_id }}" hx-swap="outerHTML"
+                    class="flex h-5 w-5 items-center justify-center rounded-full text-faint transition hover:bg-white/15 hover:text-fg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" class="h-3 w-3" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
+</section>
